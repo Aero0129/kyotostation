@@ -1,0 +1,2177 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>京都車站周邊購物動線導覽</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      /* 現代日式交通導航色系 */
+      --bg-paper: #F6F5F0;
+      --bg-panel: #FFFFFF;
+      --ink: #1D232A;
+      --ink-muted: #5A6573;
+      --divider: #E6E3DC;
+      --border: #DDD9D0;
+
+      /* 動線語意色 */
+      --teal: #0E6B74;         /* 地下通道／免淋雨 */
+      --teal-soft: #E5F3F4;
+      --orange: #C2532B;       /* 地上平面步行 */
+      --orange-soft: #FDEFE9;
+      --indigo: #4B4778;       /* 車站共構直結 */
+      --indigo-soft: #EFEEF7;
+      --gold: #B07724;         /* 我的住宿 */
+      --gold-soft: #FDF5E4;
+      --gold-border: #D9A652;
+
+      --shadow-sm: 0 2px 10px rgba(29, 35, 42, 0.05);
+      --shadow-float: 0 8px 24px rgba(29, 35, 42, 0.22);
+      --radius-lg: 16px;
+      --radius-md: 10px;
+      --radius-pill: 9999px;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      max-width: 100%;
+      overflow-x: hidden;
+      background-color: var(--bg-paper);
+      color: var(--ink);
+      font-family: 'Noto Sans TC', -apple-system, BlinkMacSystemFont, 'PingFang TC', 'Microsoft JhengHei', sans-serif;
+      -webkit-font-smoothing: antialiased;
+      line-height: 1.45;
+    }
+
+    body {
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      padding-bottom: env(safe-area-inset-bottom, 16px);
+    }
+
+    button {
+      font-family: inherit;
+      cursor: pointer;
+      touch-action: manipulation;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    /* ==================== 頂部極簡單列 Header ==================== */
+    .app-header {
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--divider);
+      position: sticky;
+      top: 0;
+      z-index: 30;
+    }
+
+    .header-inner {
+      max-width: 1280px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 8px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      min-height: 56px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+      flex: 1;
+    }
+
+    .brand-badge {
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      background: var(--ink);
+      color: #FFFFFF;
+      font-weight: 700;
+      font-size: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      margin: 0;
+      font-size: 15.5px;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .header-reset-btn {
+      min-height: 44px;
+      min-width: 56px;
+      padding: 0 14px;
+      border-radius: var(--radius-pill);
+      border: 1px solid var(--border);
+      background: #FAF9F6;
+      color: var(--ink);
+      font-size: 13px;
+      font-weight: 600;
+      white-space: nowrap;
+      flex-shrink: 0;
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+
+    .header-reset-btn:hover {
+      background: #EFECE4;
+      border-color: #C7C2B6;
+    }
+
+    /* ==================== 主工作區（桌機雙欄 / 手機單欄） ==================== */
+    .workspace {
+      max-width: 1280px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 16px;
+      display: grid;
+      grid-template-columns: 380px minmax(0, 1fr);
+      gap: 16px;
+      align-items: start;
+      flex: 1;
+    }
+
+    /* ==================== 左側：單一潔淨面板（無卡中卡） ==================== */
+    .sidebar-panel {
+      background: var(--bg-panel);
+      border: 1px solid var(--divider);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-sm);
+      overflow: hidden;
+      min-width: 0;
+      width: 100%;
+    }
+
+    .panel-section {
+      padding: 16px;
+    }
+
+    .panel-divider {
+      height: 1px;
+      background: var(--divider);
+      border: 0;
+      margin: 0;
+    }
+
+    /* 起點 → 目的地流程區塊 */
+    .step-group {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .step-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 7px;
+      gap: 8px;
+    }
+
+    .step-title {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--ink-muted);
+      letter-spacing: 0.03em;
+    }
+
+    .step-subhint {
+      font-size: 11px;
+      color: var(--ink-muted);
+      font-weight: 500;
+    }
+
+    /* 1. 出發點分段按鈕 */
+    .origin-grid {
+      display: grid;
+      grid-template-columns: 1fr 1.25fr;
+      gap: 8px;
+    }
+
+    .origin-btn {
+      min-height: 44px;
+      padding: 6px 10px;
+      border-radius: var(--radius-md);
+      border: 1.5px solid var(--border);
+      background: #FAF9F6;
+      color: var(--ink-muted);
+      font-size: 13px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      text-align: center;
+      line-height: 1.25;
+      transition: all 0.16s ease;
+    }
+
+    .origin-btn:hover {
+      border-color: #C2BEB2;
+      color: var(--ink);
+    }
+
+    .origin-btn.active {
+      background: var(--ink);
+      border-color: var(--ink);
+      color: #FFFFFF;
+    }
+
+    .origin-btn.hotel-btn.active {
+      background: var(--gold-soft);
+      border-color: var(--gold);
+      color: #7A4E10;
+      box-shadow: inset 0 0 0 1px var(--gold-border);
+    }
+
+    /* 2. 目的地 2x4 緊湊網格 */
+    .dest-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .dest-btn {
+      min-height: 44px;
+      padding: 6px 8px;
+      border-radius: var(--radius-md);
+      border: 1.5px solid var(--border);
+      background: #FAF9F6;
+      color: var(--ink);
+      font-size: 13px;
+      font-weight: 600;
+      text-align: center;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      line-height: 1.25;
+      word-break: break-word;
+      transition: all 0.15s ease;
+    }
+
+    .dest-btn:hover {
+      background: #F0EEE7;
+      border-color: #C2BEB2;
+    }
+
+    .dest-btn.active {
+      background: var(--teal);
+      border-color: var(--teal);
+      color: #FFFFFF;
+      font-weight: 700;
+    }
+
+    /* 3. 路線偏好列（標準 46x26 膠囊開關，絕不跑版） */
+    .pref-row {
+      margin-top: 14px;
+      padding-top: 12px;
+      border-top: 1px solid var(--divider);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      min-height: 44px;
+    }
+
+    .pref-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--ink);
+      cursor: pointer;
+    }
+
+    .switch-btn {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      width: 46px;
+      height: 26px;
+      padding: 0;
+      border: 0;
+      border-radius: var(--radius-pill);
+      background: #CBD5E1;
+      flex-shrink: 0;
+      transition: background-color 0.2s ease;
+    }
+
+    /* 擴大隱形觸控熱區至 44px 高度 */
+    .switch-btn::before {
+      content: '';
+      position: absolute;
+      inset: -9px -4px;
+    }
+
+    .switch-btn[aria-checked="true"] {
+      background: var(--teal);
+    }
+
+    .switch-thumb {
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: #FFFFFF;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.28);
+      transform: translateX(3px);
+      transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+      pointer-events: none;
+    }
+
+    .switch-btn[aria-checked="true"] .switch-thumb {
+      transform: translateX(23px);
+    }
+
+    /* ==================== 無字卡 SVG Icon 動線指引區 ==================== */
+    .guide-empty {
+      padding: 6px 2px;
+      text-align: center;
+      color: var(--ink-muted);
+      font-size: 13px;
+    }
+
+    .guide-empty strong {
+      display: block;
+      color: var(--ink);
+      font-size: 14px;
+      margin-bottom: 2px;
+    }
+
+    .guide-top-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .guide-title-wrap {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+      min-width: 0;
+    }
+
+    .guide-dest-title {
+      margin: 0;
+      font-size: 17px;
+      font-weight: 700;
+      color: var(--ink);
+      line-height: 1.25;
+    }
+
+    .meta-pill {
+      display: inline-flex;
+      align-items: center;
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: var(--radius-pill);
+      background: var(--bg-paper);
+      color: var(--ink);
+      white-space: nowrap;
+    }
+
+    .meta-pill.type-underground {
+      background: var(--teal-soft);
+      color: var(--teal);
+    }
+
+    .meta-pill.type-surface {
+      background: var(--orange-soft);
+      color: var(--orange);
+    }
+
+    .meta-pill.type-integrated {
+      background: var(--indigo-soft);
+      color: var(--indigo);
+    }
+
+    .dual-toggle-btn {
+      min-height: 36px;
+      padding: 0 10px;
+      border-radius: var(--radius-pill);
+      border: 1px solid var(--border);
+      background: #FAF9F6;
+      color: var(--ink);
+      font-size: 12px;
+      font-weight: 600;
+      white-space: nowrap;
+      flex-shrink: 0;
+      transition: background 0.15s ease;
+    }
+
+    .dual-toggle-btn:hover {
+      background: #EFECE4;
+    }
+
+    /* Icon 動線列（無外框、無卡片底色） */
+    .icon-flow {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .flow-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+    }
+
+    .flow-icon-wrap {
+      width: 34px;
+      height: 34px;
+      border-radius: 9px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+
+    .flow-icon-wrap svg {
+      width: 24px;
+      height: 24px;
+      flex-shrink: 0;
+      display: block;
+    }
+
+    .flow-icon-wrap.is-exit {
+      background: #F0EFEA;
+      color: var(--ink);
+    }
+
+    .flow-icon-wrap.is-direct {
+      background: var(--teal-soft);
+      color: var(--teal);
+    }
+
+    .flow-icon-wrap.is-surface {
+      background: var(--orange-soft);
+      color: var(--orange);
+    }
+
+    .flow-icon-wrap.is-integrated {
+      background: var(--indigo-soft);
+      color: var(--indigo);
+    }
+
+    .flow-body {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .flow-kicker {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--ink-muted);
+      margin-bottom: 2px;
+    }
+
+    .status-tag {
+      font-size: 10.5px;
+      font-weight: 700;
+      padding: 1px 6px;
+      border-radius: 4px;
+      color: #FFFFFF;
+      line-height: 1.35;
+    }
+
+    .status-tag.direct { background: var(--teal); }
+    .status-tag.surface { background: var(--orange); }
+    .status-tag.integrated { background: var(--indigo); }
+
+    .flow-main-text {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--ink);
+      line-height: 1.35;
+      word-break: break-word;
+    }
+
+    .flow-sub-text {
+      font-size: 12px;
+      color: var(--ink-muted);
+      margin-top: 2px;
+    }
+
+    /* 垂直微距虛線與小箭頭 */
+    .flow-connector {
+      margin-left: 16px;
+      height: 20px;
+      border-left: 2px dashed #CFCBC0;
+      position: relative;
+    }
+
+    .flow-connector::after {
+      content: '';
+      position: absolute;
+      left: -5px;
+      bottom: -2px;
+      border-left: 4px solid transparent;
+      border-right: 4px solid transparent;
+      border-top: 5px solid #ABA69A;
+    }
+
+    /* 無外框輕量摺疊列 */
+    .steps-accordion {
+      margin-top: 14px;
+      padding-top: 8px;
+      border-top: 1px solid var(--divider);
+    }
+
+    .steps-toggle-btn {
+      width: 100%;
+      min-height: 44px;
+      padding: 4px 0;
+      border: 0;
+      background: transparent;
+      color: var(--ink-muted);
+      font-size: 13px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      text-align: left;
+      transition: color 0.15s ease;
+    }
+
+    .steps-toggle-btn:hover {
+      color: var(--ink);
+    }
+
+    .steps-list {
+      list-style: none;
+      margin: 4px 0 2px;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .steps-list li {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      font-size: 13px;
+      color: #334155;
+      line-height: 1.5;
+    }
+
+    .step-num {
+      width: 19px;
+      height: 19px;
+      border-radius: 50%;
+      background: #EFECE4;
+      color: var(--ink);
+      font-size: 11px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+
+    /* ==================== 右側／下段：相對位置互動示意圖 ==================== */
+    .map-panel {
+      background: var(--bg-panel);
+      border: 1px solid var(--divider);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-sm);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      width: 100%;
+      min-width: 0;
+    }
+
+    .map-legend {
+      padding: 9px 14px;
+      background: #FAF9F6;
+      border-bottom: 1px solid var(--divider);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px 12px;
+      font-size: 11.5px;
+      color: var(--ink-muted);
+    }
+
+    .legend-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px 14px;
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-weight: 600;
+      color: var(--ink);
+      white-space: nowrap;
+    }
+
+    .line-swatch {
+      width: 16px;
+      height: 0;
+      display: inline-block;
+    }
+
+    .swatch-under { border-top: 3px dashed var(--teal); }
+    .swatch-surf { border-top: 3px solid var(--orange); }
+    .swatch-integ { border-top: 3px solid var(--indigo); }
+
+    .map-viewport {
+      position: relative;
+      width: 100%;
+      background: #FBFBF9;
+      overflow: hidden;
+      /* 預設 1x 時允許頁面垂直捲動，絕不卡住手機滑動 */
+      touch-action: pan-y;
+    }
+
+    .map-viewport.is-zoomed {
+      touch-action: none;
+      cursor: grab;
+    }
+
+    .map-viewport.is-zoomed:active {
+      cursor: grabbing;
+    }
+
+    .map-canvas-wrap {
+      width: 100%;
+      height: 100%;
+      transform-origin: 0 0;
+      will-change: transform;
+      transition: transform 0.16s ease-out;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .map-canvas-wrap.dragging {
+      transition: none;
+    }
+
+    #kyotoMap {
+      width: 100%;
+      height: auto;
+      display: block;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    .map-overlay-hint {
+      position: absolute;
+      left: 50%;
+      top: 10px;
+      transform: translateX(-50%);
+      z-index: 8;
+      background: rgba(29, 35, 42, 0.85);
+      color: #FFFFFF;
+      padding: 5px 12px;
+      border-radius: var(--radius-pill);
+      font-size: 11.5px;
+      font-weight: 600;
+      white-space: nowrap;
+      pointer-events: none;
+    }
+
+    .map-zoom-controls {
+      position: absolute;
+      right: 10px;
+      bottom: 10px;
+      z-index: 10;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .zoom-btn {
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.95);
+      color: var(--ink);
+      font-size: 17px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .zoom-btn.zoom-reset {
+      font-size: 11.5px;
+    }
+
+    /* 手機版底部輕巧懸浮提示膠囊 */
+    .mobile-toast {
+      position: fixed;
+      left: 50%;
+      bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+      transform: translate(-50%, 16px);
+      z-index: 50;
+      max-width: calc(100vw - 24px);
+      min-height: 44px;
+      padding: 8px 16px;
+      border-radius: var(--radius-pill);
+      border: 0;
+      background: var(--ink);
+      color: #FFFFFF;
+      font-size: 13px;
+      font-weight: 600;
+      box-shadow: var(--shadow-float);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.22s ease, transform 0.22s ease;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .mobile-toast.show {
+      opacity: 1;
+      pointer-events: auto;
+      transform: translate(-50%, 0);
+    }
+
+    /* SVG 動畫與節點狀態 */
+    @keyframes dashFlow {
+      to { stroke-dashoffset: -28; }
+    }
+
+    @keyframes pulseRing {
+      0% { transform: scale(0.9); opacity: 0.95; }
+      75% { transform: scale(1.85); opacity: 0; }
+      100% { transform: scale(1.85); opacity: 0; }
+    }
+
+    @keyframes badgePulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.04); }
+    }
+
+    .route-animated {
+      animation: dashFlow 1.05s linear infinite;
+    }
+
+    .exit-pulse {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: pulseRing 1.6s cubic-bezier(0.215, 0.61, 0.355, 1) infinite;
+    }
+
+    .arrival-badge-pulse {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: badgePulse 1.5s ease-in-out infinite;
+    }
+
+    .mall-node {
+      cursor: pointer;
+      transition: opacity 0.22s ease, filter 0.22s ease;
+    }
+
+    .mall-node.dimmed {
+      opacity: 0.35;
+    }
+
+    .mall-node.active {
+      opacity: 1;
+      filter: drop-shadow(0 6px 14px rgba(29, 35, 42, 0.2));
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* ==================== 手機響應式斷點 (< 960px & <= 430px) ==================== */
+    @media (max-width: 959px) {
+      .workspace {
+        grid-template-columns: 1fr;
+        padding: 12px;
+        gap: 12px;
+      }
+
+      .map-viewport {
+        min-height: 320px;
+        aspect-ratio: 4 / 3;
+      }
+
+      #kyotoMap {
+        height: 100%;
+        object-fit: contain;
+      }
+    }
+
+    @media (max-width: 430px) {
+      .header-inner {
+        padding: 8px 12px;
+      }
+
+      .brand-title {
+        font-size: 14.5px;
+      }
+
+      .workspace {
+        padding: 10px;
+        gap: 10px;
+      }
+
+      .panel-section {
+        padding: 14px 12px;
+      }
+
+      .origin-grid {
+        grid-template-columns: 1fr 1.35fr;
+        gap: 6px;
+      }
+
+      .origin-btn {
+        font-size: 12.5px;
+        padding: 6px 6px;
+      }
+
+      .dest-grid {
+        gap: 6px;
+      }
+
+      .dest-btn {
+        font-size: 13px;
+        padding: 6px 6px;
+      }
+    }
+
+    @media (max-width: 340px) {
+      .origin-btn {
+        font-size: 11.5px;
+      }
+      .dest-btn {
+        font-size: 12px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- 極簡單列 Header（左標題、右重置） -->
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="brand">
+        <div class="brand-badge" aria-hidden="true">京</div>
+        <h1 class="brand-title">京都車站周邊購物動線導覽</h1>
+      </div>
+      <button type="button" class="header-reset-btn" onclick="resetView()">重置</button>
+    </div>
+  </header>
+
+  <!-- 主工作區 -->
+  <main class="workspace">
+    <!-- 左側（手機為上中段）：單一潔淨面板（起點 → 目的地 → 路線偏好 + Icon 動線指引） -->
+    <aside class="sidebar-panel">
+      <!-- 區塊 1：起點 → 目的地 → 路線偏好 -->
+      <div class="panel-section">
+        <div class="step-group">
+          <div>
+            <div class="step-header">
+              <span class="step-title">1. 選擇出發點</span>
+            </div>
+            <div class="origin-grid" role="group" aria-label="選擇出發點">
+              <button id="originStationBtn" type="button" class="origin-btn active" onclick="setOrigin('station')"></button>
+              <button id="originHotelBtn" type="button" class="origin-btn hotel-btn" onclick="setOrigin('hotel')"></button>
+            </div>
+          </div>
+
+          <div>
+            <div class="step-header">
+              <span class="step-title">2. 選擇購物目的地</span>
+              <span class="step-subhint">亦可直接點擊地圖</span>
+            </div>
+            <div id="destGrid" class="dest-grid" role="group" aria-label="選擇購物目的地"></div>
+          </div>
+        </div>
+
+        <!-- 路線偏好列：標準 46×26 膠囊開關 -->
+        <div class="pref-row">
+          <label for="undergroundSwitch" class="pref-label">
+            <span aria-hidden="true">☔</span>
+            <span>地下道優先（免淋雨）</span>
+          </label>
+          <button
+            id="undergroundSwitch"
+            type="button"
+            role="switch"
+            aria-checked="true"
+            aria-label="地下道優先（免淋雨）"
+            class="switch-btn"
+            onclick="toggleUndergroundPriority()"
+          >
+            <span class="switch-thumb" aria-hidden="true"></span>
+          </button>
+        </div>
+      </div>
+
+      <hr class="panel-divider" />
+
+      <!-- 區塊 2：無字卡 SVG Icon 動線指引列 -->
+      <div id="guideSection" class="panel-section">
+        <div id="guideEmpty" class="guide-empty">
+          <strong>請從上方或地圖選擇目的地</strong>
+          立即顯示建議出口與進場入口動線
+        </div>
+
+        <div id="guideContent" class="hidden">
+          <div class="guide-top-row">
+            <div class="guide-title-wrap">
+              <h2 id="guideDestTitle" class="guide-dest-title"></h2>
+              <span id="guideWalkTime" class="meta-pill"></span>
+              <span id="guideTypePill" class="meta-pill"></span>
+            </div>
+            <button
+              id="dualToggleBtn"
+              type="button"
+              class="dual-toggle-btn hidden"
+              onclick="toggleDualRouteMode()"
+            ></button>
+          </div>
+
+          <!-- Icon 動線列 -->
+          <div class="icon-flow">
+            <!-- 動線列 1：建議出口 -->
+            <div class="flow-row">
+              <div class="flow-icon-wrap is-exit" aria-hidden="true">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>
+                  <polyline points="16 17 21 12 16 7"/>
+                  <line x1="21" y1="12" x2="9" y2="12"/>
+                </svg>
+              </div>
+              <div class="flow-body">
+                <div id="exitKicker" class="flow-kicker">建議出口</div>
+                <div id="exitMainText" class="flow-main-text"></div>
+                <div id="exitSubText" class="flow-sub-text"></div>
+              </div>
+            </div>
+
+            <div class="flow-connector" aria-hidden="true"></div>
+
+            <!-- 動線列 2：進場入口 -->
+            <div class="flow-row">
+              <div id="arrivalIconWrap" class="flow-icon-wrap is-direct" aria-hidden="true"></div>
+              <div class="flow-body">
+                <div class="flow-kicker">
+                  <span>進場入口</span>
+                  <span id="arrivalStatusTag" class="status-tag direct"></span>
+                </div>
+                <div id="arrivalMainText" class="flow-main-text"></div>
+                <div id="arrivalSubText" class="flow-sub-text"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 輕量無外框摺疊列 -->
+          <div class="steps-accordion">
+            <button
+              id="stepsToggleBtn"
+              type="button"
+              class="steps-toggle-btn"
+              aria-expanded="false"
+              onclick="toggleSteps()"
+            >
+              <span id="stepsToggleLabel">查看詳細步行步驟 (2 步)</span>
+              <span id="stepsChevron" aria-hidden="true">▾</span>
+            </button>
+            <ol id="detailSteps" class="steps-list hidden"></ol>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- 右側（手機為下段）：相對位置互動示意圖（viewBox="0 0 860 660"） -->
+    <section class="map-panel" aria-label="京都車站周邊相對位置示意圖">
+      <div class="map-legend">
+        <div class="legend-group">
+          <span class="legend-item"><span class="line-swatch swatch-under"></span>地下通道</span>
+          <span class="legend-item"><span class="line-swatch swatch-surf"></span>地上步行</span>
+          <span class="legend-item"><span class="line-swatch swatch-integ"></span>車站共構</span>
+        </div>
+        <span>上北下南・左西右東</span>
+      </div>
+
+      <div id="mapViewport" class="map-viewport">
+        <div id="mapOverlayHint" class="map-overlay-hint">點擊商場或由上方選擇目的地</div>
+
+        <div id="mapCanvasWrap" class="map-canvas-wrap">
+          <svg id="kyotoMap" viewBox="0 0 860 660" role="img" aria-label="京都車站周邊 8 大購物商場與三井花園飯店京都站前相對位置示意圖">
+            <defs>
+              <filter id="cardShadow" x="-10%" y="-10%" width="120%" height="130%">
+                <feDropShadow dx="0" dy="2" stdDeviation="2.5" flood-color="#1D232A" flood-opacity="0.09" />
+              </filter>
+              <marker id="arrow-indigo" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#4B4778" />
+              </marker>
+              <marker id="arrow-teal" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#0E6B74" />
+              </marker>
+              <marker id="arrow-orange" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#C2532B" />
+              </marker>
+            </defs>
+
+            <rect x="0" y="0" width="860" height="660" fill="#FBFBF9" />
+
+            <!-- 羅盤 -->
+            <g transform="translate(814, 42)" opacity="0.82">
+              <circle cx="0" cy="0" r="18" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.4" />
+              <path d="M 0 -11 L 4 2 L 0 -1 L -4 2 Z" fill="#1D232A" />
+              <path d="M 0 11 L 4 -2 L 0 1 L -4 -2 Z" fill="#CBD5E1" />
+              <text x="0" y="-22" text-anchor="middle" font-size="11.5" font-weight="700" fill="#5A6573">北 N</text>
+            </g>
+
+            <!-- 主要幹道層 -->
+            <g id="roads-layer">
+              <!-- 烏丸通（南北向，貫穿中央偏右） -->
+              <rect x="464" y="0" width="38" height="346" fill="#E6E3DB" />
+              <line x1="483" y1="0" x2="483" y2="346" stroke="#FBFBF9" stroke-width="1.6" stroke-dasharray="6 6" />
+
+              <!-- 鹽小路通（東西向，車站北側） -->
+              <rect x="0" y="206" width="860" height="30" fill="#E6E3DB" />
+              <line x1="0" y1="221" x2="860" y2="221" stroke="#FBFBF9" stroke-width="1.6" stroke-dasharray="6 6" />
+
+              <!-- 八條通（東西向，車站南側） -->
+              <rect x="0" y="484" width="860" height="30" fill="#E6E3DB" />
+              <line x1="0" y1="499" x2="860" y2="499" stroke="#FBFBF9" stroke-width="1.6" stroke-dasharray="6 6" />
+
+              <g font-size="12.5" font-weight="700" fill="#5A6573">
+                <text x="64" y="225" text-anchor="middle">鹽小路通</text>
+                <text x="792" y="225" text-anchor="middle">鹽小路通</text>
+                <text x="60" y="503" text-anchor="middle">八條通</text>
+                <text x="794" y="503" text-anchor="middle">八條通</text>
+                <text x="483" y="96" text-anchor="middle" writing-mode="tb">烏丸通</text>
+              </g>
+            </g>
+
+            <!-- 京都車站主體 -->
+            <g id="station-layer">
+              <line x1="0" y1="404" x2="860" y2="404" stroke="#D3D0C7" stroke-width="5" />
+              <line x1="0" y1="404" x2="860" y2="404" stroke="#FFFFFF" stroke-width="1.8" stroke-dasharray="8 6" />
+
+              <rect x="116" y="346" width="538" height="116" rx="14" fill="#1D232A" filter="url(#cardShadow)" />
+              <text id="svg-origin-station" x="385" y="388" text-anchor="middle" fill="#FFFFFF" font-size="21" font-weight="700" letter-spacing="2"></text>
+            </g>
+
+            <!-- 我的住宿：三井花園飯店京都站前（鹽小路通南側、烏丸通東側，免橫越鹽小路通） -->
+            <g id="hotel-node" transform="translate(664, 248)">
+              <rect x="0" y="0" width="182" height="82" rx="12" fill="#FDF5E4" stroke="#B07724" stroke-width="2.4" filter="url(#cardShadow)" />
+              <rect x="10" y="9" width="82" height="19" rx="9.5" fill="#B07724" />
+              <text x="51" y="22" text-anchor="middle" fill="#FFFFFF" font-size="10.5" font-weight="700">★ 我的住宿</text>
+              <text id="svg-origin-hotel" x="91" y="50" text-anchor="middle" fill="#7A4E10" font-size="13.5" font-weight="700"></text>
+              <text x="91" y="69" text-anchor="middle" fill="#B07724" font-size="10" font-weight="600">鹽小路通南側・免過馬路</text>
+            </g>
+
+            <!-- 8 大購物商場節點（名稱由 Single Source of Truth 注入） -->
+            <g id="malls-layer">
+              <!-- JR 京都伊勢丹（車站西側共構） -->
+              <g class="mall-node" data-mall-id="isetan" onclick="selectMall('isetan', true)">
+                <rect x="116" y="256" width="150" height="74" rx="11" fill="#FFFFFF" stroke="#4B4778" stroke-width="2.2" filter="url(#cardShadow)" />
+                <text x="191" y="281" text-anchor="middle" fill="#4B4778" font-size="10.5" font-weight="700">車站西側共構</text>
+                <text id="svg-label-isetan" x="191" y="305" text-anchor="middle" fill="#1D232A" font-size="14.5" font-weight="700"></text>
+              </g>
+
+              <!-- 京都Porta（車站北側地下街） -->
+              <g class="mall-node" data-mall-id="porta" onclick="selectMall('porta', true)">
+                <rect x="284" y="250" width="234" height="70" rx="11" fill="#E5F3F4" stroke="#0E6B74" stroke-width="2.2" stroke-dasharray="6 4" filter="url(#cardShadow)" />
+                <text x="401" y="275" text-anchor="middle" fill="#0E6B74" font-size="10.5" font-weight="700">北側地下街直結</text>
+                <text id="svg-label-porta" x="401" y="299" text-anchor="middle" fill="#1D232A" font-size="15.5" font-weight="700"></text>
+              </g>
+
+              <!-- Kyoto Tower Sando（鹽小路通北側、烏丸通西側偏南） -->
+              <g class="mall-node" data-mall-id="tower-sando" onclick="selectMall('tower-sando', true)">
+                <rect x="236" y="116" width="210" height="70" rx="11" fill="#FFFFFF" stroke="#94A3B8" stroke-width="2" filter="url(#cardShadow)" />
+                <text x="341" y="140" text-anchor="middle" fill="#5A6573" font-size="10.5" font-weight="700">鹽小路通北側・烏丸通西側</text>
+                <text id="svg-label-tower-sando" x="341" y="164" text-anchor="middle" fill="#1D232A" font-size="15" font-weight="700"></text>
+              </g>
+
+              <!-- 友都八喜 京都店（Kyoto Tower Sando 正北側、烏丸通西側） -->
+              <g class="mall-node" data-mall-id="yodobashi" onclick="selectMall('yodobashi', true)">
+                <rect x="236" y="22" width="210" height="70" rx="11" fill="#FFFFFF" stroke="#94A3B8" stroke-width="2" filter="url(#cardShadow)" />
+                <text x="341" y="46" text-anchor="middle" fill="#5A6573" font-size="10.5" font-weight="700">京都塔北側・烏丸通西側</text>
+                <text id="svg-label-yodobashi" x="341" y="70" text-anchor="middle" fill="#1D232A" font-size="15" font-weight="700"></text>
+              </g>
+
+              <!-- ASTY 京都（車站南側八條口內） -->
+              <g class="mall-node" data-mall-id="asty" onclick="selectMall('asty', true)">
+                <rect x="382" y="412" width="250" height="40" rx="8" fill="#EFEEF7" stroke="#4B4778" stroke-width="2" />
+                <text id="svg-label-asty" x="507" y="437" text-anchor="middle" fill="#353254" font-size="14" font-weight="700"></text>
+              </g>
+
+              <!-- 近鐵名店街 Miyakomichi（八條西口近鐵高架下） -->
+              <g class="mall-node" data-mall-id="miyakomichi" onclick="selectMall('miyakomichi', true)">
+                <rect x="132" y="412" width="232" height="40" rx="8" fill="#EFEEF7" stroke="#4B4778" stroke-width="2" />
+                <text id="svg-label-miyakomichi" x="248" y="437" text-anchor="middle" fill="#353254" font-size="13" font-weight="700"></text>
+              </g>
+
+              <!-- 京都AVANTI（八條通南側偏東） -->
+              <g class="mall-node" data-mall-id="avanti" onclick="selectMall('avanti', true)">
+                <rect x="478" y="542" width="204" height="74" rx="11" fill="#FFFFFF" stroke="#94A3B8" stroke-width="2" filter="url(#cardShadow)" />
+                <text x="580" y="567" text-anchor="middle" fill="#5A6573" font-size="10.5" font-weight="700">八條通南側偏東</text>
+                <text id="svg-label-avanti" x="580" y="592" text-anchor="middle" fill="#1D232A" font-size="15.5" font-weight="700"></text>
+              </g>
+
+              <!-- AEON MALL KYOTO（八條通南側偏西） -->
+              <g class="mall-node" data-mall-id="aeon" onclick="selectMall('aeon', true)">
+                <rect x="74" y="542" width="224" height="74" rx="11" fill="#FFFFFF" stroke="#94A3B8" stroke-width="2" filter="url(#cardShadow)" />
+                <text x="186" y="567" text-anchor="middle" fill="#5A6573" font-size="10.5" font-weight="700">八條通南側偏西</text>
+                <text id="svg-label-aeon" x="186" y="592" text-anchor="middle" fill="#1D232A" font-size="15" font-weight="700"></text>
+              </g>
+            </g>
+
+            <!-- 動態路線與終點入口標示層 -->
+            <g id="routes-layer"></g>
+
+            <!-- 京都車站 6 大出口節點 -->
+            <g id="exits-layer">
+              <!-- 1. 烏丸中央口 -->
+              <g class="exit-node" data-exit-id="karasuma-central" transform="translate(362, 346)">
+                <circle class="exit-ring" cx="0" cy="0" r="10" fill="none" stroke="#C2532B" stroke-width="2.5" opacity="0" />
+                <circle cx="0" cy="0" r="6" fill="#FFFFFF" stroke="#1D232A" stroke-width="2" />
+                <rect x="-42" y="-25" width="84" height="18" rx="4" fill="#1D232A" />
+                <text x="0" y="-12.5" text-anchor="middle" fill="#FFFFFF" font-size="10" font-weight="700">烏丸中央口</text>
+              </g>
+
+              <!-- 2. 地下鐵北改札 -->
+              <g class="exit-node" data-exit-id="subway-north" transform="translate(466, 346)">
+                <circle class="exit-ring" cx="0" cy="0" r="10" fill="none" stroke="#0E6B74" stroke-width="2.5" opacity="0" />
+                <circle cx="0" cy="0" r="6" fill="#E5F3F4" stroke="#0E6B74" stroke-width="2" />
+                <rect x="-46" y="-25" width="92" height="18" rx="4" fill="#0E6B74" />
+                <text x="0" y="-12.5" text-anchor="middle" fill="#FFFFFF" font-size="10" font-weight="700">地下鐵北改札</text>
+              </g>
+
+              <!-- 3. JR 地下東口 -->
+              <g class="exit-node" data-exit-id="underground-east" transform="translate(572, 346)">
+                <circle class="exit-ring" cx="0" cy="0" r="10" fill="none" stroke="#0E6B74" stroke-width="2.5" opacity="0" />
+                <circle cx="0" cy="0" r="6" fill="#E5F3F4" stroke="#0E6B74" stroke-width="2" />
+                <rect x="-46" y="-25" width="92" height="18" rx="4" fill="#0E6B74" />
+                <text x="0" y="-12.5" text-anchor="middle" fill="#FFFFFF" font-size="10" font-weight="700">JR 地下東口</text>
+              </g>
+
+              <!-- 4. 西口改札 (2F) -->
+              <g class="exit-node" data-exit-id="west-gate" transform="translate(216, 360)">
+                <circle class="exit-ring" cx="0" cy="0" r="10" fill="none" stroke="#4B4778" stroke-width="2.5" opacity="0" />
+                <circle cx="0" cy="0" r="6" fill="#EFEEF7" stroke="#4B4778" stroke-width="2" />
+                <rect x="-48" y="10" width="96" height="18" rx="4" fill="#4B4778" />
+                <text x="0" y="22.5" text-anchor="middle" fill="#FFFFFF" font-size="10" font-weight="700">西口改札 (2F)</text>
+              </g>
+
+              <!-- 5. 八條西口 -->
+              <g class="exit-node" data-exit-id="hachijo-west" transform="translate(248, 462)">
+                <circle class="exit-ring" cx="0" cy="0" r="10" fill="none" stroke="#C2532B" stroke-width="2.5" opacity="0" />
+                <circle cx="0" cy="0" r="6" fill="#FFFFFF" stroke="#1D232A" stroke-width="2" />
+                <rect x="-36" y="9" width="72" height="18" rx="4" fill="#1D232A" />
+                <text x="0" y="21.5" text-anchor="middle" fill="#FFFFFF" font-size="10" font-weight="700">八條西口</text>
+              </g>
+
+              <!-- 6. 八條中央口 -->
+              <g class="exit-node" data-exit-id="hachijo-central" transform="translate(507, 462)">
+                <circle class="exit-ring" cx="0" cy="0" r="10" fill="none" stroke="#0E6B74" stroke-width="2.5" opacity="0" />
+                <circle cx="0" cy="0" r="6" fill="#FFFFFF" stroke="#1D232A" stroke-width="2" />
+                <rect x="-42" y="9" width="84" height="18" rx="4" fill="#1D232A" />
+                <text x="0" y="21.5" text-anchor="middle" fill="#FFFFFF" font-size="10" font-weight="700">八條中央口</text>
+              </g>
+            </g>
+          </svg>
+        </div>
+
+        <!-- 40x40 觸控友善縮放控制鈕 -->
+        <div class="map-zoom-controls" aria-label="地圖縮放控制">
+          <button type="button" class="zoom-btn" onclick="zoomMap(0.35)" aria-label="放大地圖">＋</button>
+          <button type="button" class="zoom-btn" onclick="zoomMap(-0.35)" aria-label="縮小地圖">－</button>
+          <button type="button" class="zoom-btn zoom-reset" onclick="resetZoom()" aria-label="重設縮放">復位</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- 手機版點選地圖商場時的底部懸浮膠囊 -->
+  <button id="mobileToast" type="button" class="mobile-toast" onclick="scrollToGuide()"></button>
+
+  <script>
+    // =========================================================================
+    // 1. Single Source of Truth：唯一標準名稱定義（左右介面與地圖 100% 一致）
+    // =========================================================================
+    const ORIGINS = {
+      station: { id: 'station', label: '京都車站' },
+      hotel: { id: 'hotel', label: '三井花園飯店京都站前' }
+    };
+
+    const MALLS = [
+      {
+        id: 'isetan',
+        label: 'JR 京都伊勢丹',
+        stationRoutes: {
+          integrated: {
+            type: 'integrated',
+            typeLabel: '共構直結',
+            walkTime: '約 1 分鐘',
+            exitMain: '西口改札 (2F)',
+            exitSub: '南北自由通路旁（亦可由 JR 地下東口直通 B1F）',
+            exitIds: ['west-gate'],
+            arrivalStatus: 'integrated',
+            arrivalStatusText: '車站直結・免淋雨',
+            arrivalSuffix: '2F / B1F 直結入口',
+            arrivalSub: '出改札口即達，全程室內免淋雨',
+            mapBadge: '2F/B1F 直結・免淋雨',
+            badgePos: { x: 191, y: 244 },
+            paths: ['M 216 360 L 216 330'],
+            steps: (label, originLabel) => [
+              `從${originLabel} 2F「西口改札 (2F)」出站，正前方即為南北自由通路與 ${label} 2F 入口。`,
+              `若從地下層前往，經由 JR 地下東口與京都Porta 西側亦可直達 ${label} B1F／B2F。`
+            ]
+          }
+        },
+        hotelRoutes: {
+          integrated: {
+            type: 'underground',
+            typeLabel: '地下直結',
+            walkTime: '約 5 分鐘',
+            exitMain: 'A1/5 地下入口 → 京都Porta',
+            exitSub: '飯店往西直行，免過鹽小路通',
+            exitIds: ['underground-east'],
+            arrivalStatus: 'direct',
+            arrivalStatusText: '地下直結・免淋雨',
+            arrivalSuffix: 'B1F / B2F 地下入口',
+            arrivalSub: '穿過京都Porta 西側即可直達',
+            mapBadge: '地下直結・免淋雨',
+            badgePos: { x: 191, y: 244 },
+            paths: ['M 664 290 L 518 290 L 266 290'],
+            steps: (label, originLabel) => [
+              `從${originLabel}往西直行（免過鹽小路通），於烏丸通口旁下「A1/5 地下入口」。`,
+              `穿過京都Porta 往西側直行，即可直達 ${label} B1F／B2F 入口。`
+            ]
+          }
+        }
+      },
+      {
+        id: 'porta',
+        label: '京都Porta',
+        stationRoutes: {
+          underground: {
+            type: 'underground',
+            typeLabel: '地下直結',
+            walkTime: '約 1 分鐘',
+            exitMain: 'JR 地下東口 / 地下鐵北改札',
+            exitSub: '或由烏丸中央口正前方手扶梯下樓',
+            exitIds: ['underground-east', 'subway-north'],
+            arrivalStatus: 'direct',
+            arrivalStatusText: '地下直結・免淋雨',
+            arrivalSuffix: 'B1F 地下街入口',
+            arrivalSub: '出改札口即直通地下街廣場',
+            mapBadge: '地下直結・免淋雨',
+            badgePos: { x: 401, y: 238 },
+            paths: ['M 466 346 L 466 320'],
+            steps: (label, originLabel) => [
+              `由${originLabel}「JR 地下東口」或「地下鐵北改札」出站，直接步入 ${label}。`,
+              `若在 1F「烏丸中央口」，正前方大型手扶梯下樓即達 ${label}。`
+            ]
+          }
+        },
+        hotelRoutes: {
+          underground: {
+            type: 'underground',
+            typeLabel: '地下直結',
+            walkTime: '約 3 分鐘',
+            exitMain: 'A1/5 地下入口',
+            exitSub: '飯店出門往西直行，免過鹽小路通',
+            exitIds: [],
+            arrivalStatus: 'direct',
+            arrivalStatusText: '地下直結・免淋雨',
+            arrivalSuffix: 'B1F 東側入口',
+            arrivalSub: '下樓即進入地下街東區',
+            mapBadge: '地下直結・免淋雨',
+            badgePos: { x: 518, y: 274 },
+            paths: ['M 664 290 L 518 290'],
+            steps: (label, originLabel) => [
+              `走出${originLabel}大門後左轉（往西），沿鹽小路通南側步行約 2 分鐘。`,
+              `免過馬路，於烏丸通口旁下「A1/5 地下入口」即進入 ${label}。`
+            ]
+          }
+        }
+      },
+      {
+        id: 'tower-sando',
+        label: 'Kyoto Tower Sando',
+        stationRoutes: {
+          underground: {
+            type: 'underground',
+            typeLabel: '地下直結',
+            walkTime: '約 3 分鐘',
+            exitMain: '地下鐵北改札 / JR 地下東口',
+            exitSub: '經京都Porta 往北穿越鹽小路通下方',
+            exitIds: ['subway-north'],
+            arrivalStatus: 'direct',
+            arrivalStatusText: '地下直結・免淋雨',
+            arrivalSuffix: 'B1F 直結入口',
+            arrivalSub: '免等紅綠燈，直進 B1 美食街',
+            mapBadge: '地下直結・免淋雨',
+            badgePos: { x: 341, y: 196 },
+            paths: ['M 466 346 L 466 284 L 368 284 L 368 186'],
+            steps: (label, originLabel) => [
+              `由${originLabel}「地下鐵北改札」或「JR 地下東口」進入京都Porta。`,
+              `往北穿越鹽小路通下方地下道，直抵 ${label} B1F 直結入口。`
+            ]
+          },
+          surface: {
+            type: 'surface',
+            typeLabel: '地上步行',
+            walkTime: '約 3 分鐘',
+            exitMain: '烏丸中央口',
+            exitSub: '出站正前方偏左即見京都塔',
+            exitIds: ['karasuma-central'],
+            arrivalStatus: 'surface',
+            arrivalStatusText: '需上地面進場',
+            arrivalSuffix: '1F 正門入口',
+            arrivalSub: '過鹽小路通斑馬線即達',
+            mapBadge: '需上地面進場',
+            badgePos: { x: 341, y: 196 },
+            paths: ['M 362 346 L 362 221 L 341 221 L 341 186'],
+            steps: (label, originLabel) => [
+              `由${originLabel} 1F「烏丸中央口」出站。`,
+              `走斑馬線向北跨越「鹽小路通」，即可進入 ${label} 1F 正門。`
+            ]
+          }
+        },
+        hotelRoutes: {
+          underground: {
+            type: 'underground',
+            typeLabel: '地下直結',
+            walkTime: '約 5 分鐘',
+            exitMain: 'A1/5 地下入口 → 京都Porta',
+            exitSub: '飯店往西下地下道後往北',
+            exitIds: [],
+            arrivalStatus: 'direct',
+            arrivalStatusText: '地下直結・免淋雨',
+            arrivalSuffix: 'B1F 直結入口',
+            arrivalSub: '穿越鹽小路通地下道直達',
+            mapBadge: '地下直結・免淋雨',
+            badgePos: { x: 341, y: 196 },
+            paths: ['M 664 290 L 368 290 L 368 186'],
+            steps: (label, originLabel) => [
+              `從${originLabel}往西步行至「A1/5 地下入口」進入京都Porta。`,
+              `往北穿越鹽小路通地下道，直達 ${label} B1F 入口。`
+            ]
+          },
+          surface: {
+            type: 'surface',
+            typeLabel: '地上步行',
+            walkTime: '約 4 分鐘',
+            exitMain: '飯店往西 → 烏丸通與鹽小路通路口',
+            exitSub: '過斑馬線至路口斜對角（西北角）',
+            exitIds: [],
+            arrivalStatus: 'surface',
+            arrivalStatusText: '需上地面進場',
+            arrivalSuffix: '1F 正門入口',
+            arrivalSub: '位於鹽小路通北側、烏丸通西側',
+            mapBadge: '需上地面進場',
+            badgePos: { x: 341, y: 196 },
+            paths: ['M 664 268 L 483 268 L 483 152 L 446 152'],
+            steps: (label, originLabel) => [
+              `從${originLabel}出門左轉（往西）步行至烏丸通與鹽小路通交叉口。`,
+              `過斑馬線至斜對角（西北角）即抵達 ${label} 1F 正門。`
+            ]
+          }
+        }
+      },
+      {
+        id: 'yodobashi',
+        label: '友都八喜 京都店',
+        stationRoutes: {
+          underground: {
+            type: 'underground',
+            typeLabel: '地下直結',
+            walkTime: '約 5 分鐘',
+            exitMain: '地下鐵北改札 / JR 地下東口',
+            exitSub: '沿烏丸通地下道往北直行',
+            exitIds: ['subway-north'],
+            arrivalStatus: 'direct',
+            arrivalStatusText: '地下直結・免淋雨',
+            arrivalSuffix: 'B2F 地下連絡口',
+            arrivalSub: '亦可由 1 號出口上地面正門',
+            mapBadge: '地下直結・免淋雨',
+            badgePos: { x: 446, y: 58 },
+            paths: ['M 466 346 L 466 276 L 474 276 L 474 58 L 446 58'],
+            steps: (label, originLabel) => [
+              `由${originLabel}「地下鐵北改札」或「JR 地下東口」進入地下通道。`,
+              `沿烏丸通地下道往北直行，由 B2F 地下連絡口直接進入 ${label}。`
+            ]
+          },
+          surface: {
+            type: 'surface',
+            typeLabel: '地上步行',
+            walkTime: '約 5 分鐘',
+            exitMain: '烏丸中央口',
+            exitSub: '過鹽小路通後沿烏丸通西側往北',
+            exitIds: ['karasuma-central'],
+            arrivalStatus: 'surface',
+            arrivalStatusText: '需上地面進場',
+            arrivalSuffix: '1F 正門入口',
+            arrivalSub: '經過 Kyoto Tower Sando 後步行 1 分鐘',
+            mapBadge: '需上地面進場',
+            badgePos: { x: 446, y: 58 },
+            paths: ['M 362 346 L 362 221 L 483 221 L 483 58 L 446 58'],
+            steps: (label, originLabel) => [
+              `由${originLabel} 1F「烏丸中央口」出站，向北跨越「鹽小路通」。`,
+              `沿烏丸通西側人行道經過 Kyoto Tower Sando，即達 ${label} 1F 正門。`
+            ]
+          }
+        },
+        hotelRoutes: {
+          underground: {
+            type: 'underground',
+            typeLabel: '地下直結',
+            walkTime: '約 6 分鐘',
+            exitMain: 'A1/5 地下入口 → 烏丸通地下道',
+            exitSub: '飯店往西下地下道後直行向北',
+            exitIds: [],
+            arrivalStatus: 'direct',
+            arrivalStatusText: '地下直結・免淋雨',
+            arrivalSuffix: 'B2F 地下連絡口',
+            arrivalSub: '全程地下通道免淋雨',
+            mapBadge: '地下直結・免淋雨',
+            badgePos: { x: 446, y: 58 },
+            paths: ['M 664 290 L 474 290 L 474 58 L 446 58'],
+            steps: (label, originLabel) => [
+              `從${originLabel}往西步行至「A1/5 地下入口」下至 B1 地下通道。`,
+              `沿烏丸通地下道向北直行，由 B2F 地下連絡口進入 ${label}。`
+            ]
+          },
+          surface: {
+            type: 'surface',
+            typeLabel: '地上步行',
+            walkTime: '約 5 分鐘',
+            exitMain: '飯店往西 → 沿烏丸通往北直行',
+            exitSub: '過鹽小路通與烏丸通至京都塔北側',
+            exitIds: [],
+            arrivalStatus: 'surface',
+            arrivalStatusText: '需上地面進場',
+            arrivalSuffix: '1F 正門入口',
+            arrivalSub: '位於 Kyoto Tower Sando 正北側',
+            mapBadge: '需上地面進場',
+            badgePos: { x: 446, y: 58 },
+            paths: ['M 664 268 L 483 268 L 483 58 L 446 58'],
+            steps: (label, originLabel) => [
+              `從${originLabel}往西至烏丸通口，過鹽小路通後沿烏丸通北行。`,
+              `過烏丸通至西側（Kyoto Tower Sando 北側）即達 ${label} 1F 正門。`
+            ]
+          }
+        }
+      },
+      {
+        id: 'asty',
+        label: 'ASTY 京都',
+        stationRoutes: {
+          integrated: {
+            type: 'integrated',
+            typeLabel: '共構直結',
+            walkTime: '約 1 分鐘',
+            exitMain: '八條中央口',
+            exitSub: '新幹線改札側 1F 室內大廳',
+            exitIds: ['hachijo-central'],
+            arrivalStatus: 'integrated',
+            arrivalStatusText: '車站直結・免淋雨',
+            arrivalSuffix: '1F 室內商店街',
+            arrivalSub: '位於車站南側 1F，無需出站',
+            mapBadge: '車站直結・免淋雨',
+            badgePos: { x: 507, y: 404 },
+            paths: ['M 507 462 L 507 452'],
+            steps: (label, originLabel) => [
+              `前往${originLabel}南側 1F「八條中央口」或新幹線改札口方向。`,
+              `${label} 即位於車站南側 1F 室內大廳，全程免淋雨。`
+            ]
+          }
+        },
+        hotelRoutes: {
+          integrated: {
+            type: 'underground',
+            typeLabel: '地下直結',
+            walkTime: '約 6 分鐘',
+            exitMain: 'A1/5 地下入口 → 車站地下通路往南',
+            exitSub: '穿越京都車站往八條口方向',
+            exitIds: ['hachijo-central'],
+            arrivalStatus: 'direct',
+            arrivalStatusText: '地下直結・免淋雨',
+            arrivalSuffix: '1F 八條口大廳入口',
+            arrivalSub: '上至八條口 1F 即達',
+            mapBadge: '車站直結・免淋雨',
+            badgePos: { x: 507, y: 404 },
+            paths: ['M 664 290 L 572 290 L 572 412'],
+            steps: (label, originLabel) => [
+              `從${originLabel}往西經「A1/5 地下入口」進入京都車站地下層。`,
+              `往南穿越車站至八條口，上至 1F 即為 ${label}。`
+            ]
+          }
+        }
+      },
+      {
+        id: 'miyakomichi',
+        label: '近鐵名店街 Miyakomichi',
+        stationRoutes: {
+          integrated: {
+            type: 'integrated',
+            typeLabel: '共構直結',
+            walkTime: '約 1 分鐘',
+            exitMain: '八條西口',
+            exitSub: '近鐵改札旁高架橋下',
+            exitIds: ['hachijo-west'],
+            arrivalStatus: 'integrated',
+            arrivalStatusText: '車站直結・免淋雨',
+            arrivalSuffix: '1F 商店街入口',
+            arrivalSub: '八條西口旁室內商店街',
+            mapBadge: '車站直結・免淋雨',
+            badgePos: { x: 248, y: 404 },
+            paths: ['M 248 462 L 248 452'],
+            steps: (label, originLabel) => [
+              `由${originLabel} 2F 南北自由通路往南下至 1F「八條西口」。`,
+              `旁邊近鐵高架橋下即為 ${label} 室內商店街。`
+            ]
+          }
+        },
+        hotelRoutes: {
+          integrated: {
+            type: 'integrated',
+            typeLabel: '共構直結',
+            walkTime: '約 7 分鐘',
+            exitMain: '2F 南北自由通路 → 八條西口',
+            exitSub: '飯店往西進入車站後往南步行',
+            exitIds: ['hachijo-west'],
+            arrivalStatus: 'integrated',
+            arrivalStatusText: '車站直結・免淋雨',
+            arrivalSuffix: '1F 商店街入口',
+            arrivalSub: '下至八條西口 1F 即達',
+            mapBadge: '車站直結・免淋雨',
+            badgePos: { x: 248, y: 404 },
+            paths: ['M 664 290 L 572 290 L 572 372 L 248 372 L 248 412'],
+            steps: (label, originLabel) => [
+              `從${originLabel}往西進入京都車站，上 2F「南北自由通路」往南步行。`,
+              `下至 1F「八條西口」，即可步入 ${label}。`
+            ]
+          }
+        }
+      },
+      {
+        id: 'avanti',
+        label: '京都AVANTI',
+        stationRoutes: {
+          underground: {
+            type: 'underground',
+            typeLabel: '地下直結',
+            walkTime: '約 2 分鐘',
+            exitMain: '八條中央口（八條通地下道）',
+            exitSub: '下至八條通地下道往南直行',
+            exitIds: ['hachijo-central'],
+            arrivalStatus: 'direct',
+            arrivalStatusText: '地下直結・免淋雨',
+            arrivalSuffix: 'B1F 地下直結入口',
+            arrivalSub: '穿越八條通地下道直通，免等紅綠燈',
+            mapBadge: '地下直結・免淋雨',
+            badgePos: { x: 580, y: 530 },
+            paths: ['M 507 462 L 507 499 L 580 499 L 580 542'],
+            steps: (label, originLabel) => [
+              `從${originLabel}「八條中央口」旁下至八條通地下道。`,
+              `穿越八條通下方即直通 ${label} B1F 入口。`
+            ]
+          },
+          surface: {
+            type: 'surface',
+            typeLabel: '地上步行',
+            walkTime: '約 2 分鐘',
+            exitMain: '八條中央口',
+            exitSub: '出站正對面即見商場大樓',
+            exitIds: ['hachijo-central'],
+            arrivalStatus: 'surface',
+            arrivalStatusText: '需上地面進場',
+            arrivalSuffix: '1F 正門入口',
+            arrivalSub: '過八條通斑馬線即達',
+            mapBadge: '需上地面進場',
+            badgePos: { x: 580, y: 530 },
+            paths: ['M 507 462 L 580 462 L 580 542'],
+            steps: (label, originLabel) => [
+              `由${originLabel}南側 1F「八條中央口」出站。`,
+              `走斑馬線跨越「八條通」即達 ${label} 1F 正門。`
+            ]
+          }
+        },
+        hotelRoutes: {
+          underground: {
+            type: 'underground',
+            typeLabel: '地下直結',
+            walkTime: '約 7 分鐘',
+            exitMain: 'A1/5 地下入口 → 車站地下道往南',
+            exitSub: '穿越車站接續八條通地下道',
+            exitIds: ['hachijo-central'],
+            arrivalStatus: 'direct',
+            arrivalStatusText: '地下直結・免淋雨',
+            arrivalSuffix: 'B1F 地下直結入口',
+            arrivalSub: '全程地下通道直達 B1F',
+            mapBadge: '地下直結・免淋雨',
+            badgePos: { x: 580, y: 530 },
+            paths: ['M 664 290 L 572 290 L 572 499 L 580 499 L 580 542'],
+            steps: (label, originLabel) => [
+              `從${originLabel}往西下「A1/5 地下入口」，沿車站地下道往南穿越車站。`,
+              `續走八條通地下道，直通 ${label} B1F 入口。`
+            ]
+          },
+          surface: {
+            type: 'surface',
+            typeLabel: '地上步行',
+            walkTime: '約 7 分鐘',
+            exitMain: '穿越京都車站 → 八條中央口',
+            exitSub: '出八條中央口後過八條通斑馬線',
+            exitIds: ['hachijo-central'],
+            arrivalStatus: 'surface',
+            arrivalStatusText: '需上地面進場',
+            arrivalSuffix: '1F 正門入口',
+            arrivalSub: '位於八條通南側偏東',
+            mapBadge: '需上地面進場',
+            badgePos: { x: 580, y: 530 },
+            paths: ['M 664 290 L 580 290 L 580 542'],
+            steps: (label, originLabel) => [
+              `從${originLabel}往西進入京都車站，穿過車站南出「八條中央口」。`,
+              `過八條通斑馬線即達 ${label} 1F 正門。`
+            ]
+          }
+        }
+      },
+      {
+        id: 'aeon',
+        label: 'AEON MALL KYOTO',
+        stationRoutes: {
+          surface: {
+            type: 'surface',
+            typeLabel: '地上步行',
+            walkTime: '約 5 分鐘',
+            exitMain: '八條西口',
+            exitSub: '無地下道直結，需平面步行',
+            exitIds: ['hachijo-west'],
+            arrivalStatus: 'surface',
+            arrivalStatusText: '需上地面進場',
+            arrivalSuffix: '1F 正門入口',
+            arrivalSub: '過八條通往西步行約 3 分鐘，雨天請備傘',
+            mapBadge: '需上地面進場',
+            badgePos: { x: 186, y: 530 },
+            paths: ['M 248 462 L 248 499 L 186 499 L 186 542'],
+            steps: (label, originLabel) => [
+              `由${originLabel}南側 1F「八條西口」出站（無地下道直結）。`,
+              `向南過「八條通」斑馬線後右轉（往西）直行約 3 分鐘，左手邊即為 ${label}。`
+            ]
+          }
+        },
+        hotelRoutes: {
+          surface: {
+            type: 'surface',
+            typeLabel: '地上步行',
+            walkTime: '約 10 分鐘',
+            exitMain: '2F 南北自由通路 → 八條西口',
+            exitSub: '穿越車站至八條西口後平面步行',
+            exitIds: ['hachijo-west'],
+            arrivalStatus: 'surface',
+            arrivalStatusText: '需上地面進場',
+            arrivalSuffix: '1F 正門入口',
+            arrivalSub: '出八條西口後沿八條通往西步行',
+            mapBadge: '需上地面進場',
+            badgePos: { x: 186, y: 530 },
+            paths: ['M 664 290 L 572 290 L 572 372 L 248 372 L 248 499 L 186 499 L 186 542'],
+            steps: (label, originLabel) => [
+              `從${originLabel}往西進入京都車站，經 2F「南北自由通路」往南下至 1F「八條西口」。`,
+              `出八條西口後過「八條通」右轉往西直行約 3–4 分鐘即達 ${label}。`
+            ]
+          }
+        }
+      }
+    ];
+
+    // =========================================================================
+    // 2. 狀態管理與固定尺寸 SVG Icon（明確 width/height/viewBox）
+    // =========================================================================
+    let selectedMallId = null;
+    let originMode = 'station';
+    let undergroundPriority = true;
+    let manualRouteMode = null;
+    let stepsExpanded = false;
+    let toastTimer = null;
+
+    // 縮放與平移狀態
+    let mapScale = 1;
+    let mapX = 0;
+    let mapY = 0;
+    let isDragging = false;
+    let startX = 0;
+    let startY = 0;
+    let pinchStartDist = 0;
+    let pinchStartScale = 1;
+
+    const routesLayer = document.getElementById('routes-layer');
+    const mapViewport = document.getElementById('mapViewport');
+    const mapCanvasWrap = document.getElementById('mapCanvasWrap');
+    const mobileToast = document.getElementById('mobileToast');
+
+    const ARRIVAL_ICONS = {
+      direct: `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4v-4h4v-4h4V8h4"/><path d="M14 4h6v6"/><path d="M20 4l-6 6"/></svg>`,
+      surface: `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18"/><path d="M5 21V7l7-4 7 4v14"/><path d="M9 21v-6h6v6"/></svg>`,
+      integrated: `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 3v18"/><path d="M14 12h2"/></svg>`
+    };
+
+    // =========================================================================
+    // 3. 初始化單一資料來源文字
+    // =========================================================================
+    function initSingleSourceLabels() {
+      document.getElementById('originStationBtn').textContent = ORIGINS.station.label;
+      document.getElementById('originHotelBtn').textContent = `★ ${ORIGINS.hotel.label}`;
+      document.getElementById('svg-origin-station').textContent = ORIGINS.station.label;
+      document.getElementById('svg-origin-hotel').textContent = ORIGINS.hotel.label;
+
+      MALLS.forEach(m => {
+        const el = document.getElementById(`svg-label-${m.id}`);
+        if (el) el.textContent = m.label;
+      });
+    }
+
+    function getActiveRoute(mall) {
+      const routeMap = originMode === 'hotel' ? mall.hotelRoutes : mall.stationRoutes;
+      const keys = Object.keys(routeMap);
+      if (keys.length === 1) return routeMap[keys[0]];
+      if (manualRouteMode && routeMap[manualRouteMode]) return routeMap[manualRouteMode];
+      if (undergroundPriority && routeMap.underground) return routeMap.underground;
+      return routeMap.surface || routeMap[keys[0]];
+    }
+
+    function renderDestGrid() {
+      const grid = document.getElementById('destGrid');
+      grid.innerHTML = MALLS.map(m => `
+        <button
+          type="button"
+          class="dest-btn ${m.id === selectedMallId ? 'active' : ''}"
+          onclick="selectMall('${m.id}', false)"
+        >${m.label}</button>
+      `).join('');
+    }
+
+    // =========================================================================
+    // 4. 更新地圖焦點、動畫路線與終點入口標示牌
+    // =========================================================================
+    function updateMapVisuals() {
+      routesLayer.innerHTML = '';
+      document.getElementById('mapOverlayHint').classList.toggle('hidden', Boolean(selectedMallId));
+
+      document.querySelectorAll('.mall-node').forEach(node => {
+        const id = node.getAttribute('data-mall-id');
+        node.classList.remove('active', 'dimmed');
+        if (selectedMallId) {
+          node.classList.add(id === selectedMallId ? 'active' : 'dimmed');
+        }
+      });
+
+      document.querySelectorAll('.exit-node').forEach(node => {
+        const ring = node.querySelector('.exit-ring');
+        ring.classList.remove('exit-pulse');
+        ring.setAttribute('opacity', '0');
+      });
+
+      if (!selectedMallId) return;
+      const mall = MALLS.find(m => m.id === selectedMallId);
+      if (!mall) return;
+
+      const route = getActiveRoute(mall);
+      let strokeColor = '#4B4778';
+      let markerEnd = 'url(#arrow-indigo)';
+      let isDashed = false;
+
+      if (route.type === 'underground') {
+        strokeColor = '#0E6B74';
+        markerEnd = 'url(#arrow-teal)';
+        isDashed = true;
+      } else if (route.type === 'surface') {
+        strokeColor = '#C2532B';
+        markerEnd = 'url(#arrow-orange)';
+        isDashed = false;
+      }
+
+      route.paths.forEach(d => {
+        const bgPath = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+        bgPath.setAttribute('d', d);
+        bgPath.setAttribute('fill', 'none');
+        bgPath.setAttribute('stroke', '#FFFFFF');
+        bgPath.setAttribute('stroke-width', '8.5');
+        bgPath.setAttribute('stroke-linecap', 'round');
+        bgPath.setAttribute('stroke-linejoin', 'round');
+        bgPath.setAttribute('opacity', '0.94');
+        routesLayer.appendChild(bgPath);
+
+        const fgPath = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+        fgPath.setAttribute('d', d);
+        fgPath.setAttribute('fill', 'none');
+        fgPath.setAttribute('stroke', strokeColor);
+        fgPath.setAttribute('stroke-width', '4.4');
+        fgPath.setAttribute('stroke-linecap', 'round');
+        fgPath.setAttribute('stroke-linejoin', 'round');
+        fgPath.setAttribute('marker-end', markerEnd);
+        fgPath.setAttribute('stroke-dasharray', isDashed ? '8 6' : '12 4');
+        fgPath.classList.add('route-animated');
+        routesLayer.appendChild(fgPath);
+      });
+
+      route.exitIds.forEach(exitId => {
+        const exitNode = document.querySelector(`.exit-node[data-exit-id="${exitId}"]`);
+        if (exitNode) {
+          const ring = exitNode.querySelector('.exit-ring');
+          ring.setAttribute('stroke', strokeColor);
+          ring.setAttribute('opacity', '1');
+          ring.classList.add('exit-pulse');
+        }
+      });
+
+      // 終點「進場入口標示牌」
+      if (route.badgePos) {
+        const g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+        g.setAttribute('transform', `translate(${route.badgePos.x}, ${route.badgePos.y})`);
+        g.classList.add('arrival-badge-pulse');
+
+        const badgeBg = route.arrivalStatus === 'surface'
+          ? '#C2532B'
+          : (route.arrivalStatus === 'integrated' ? '#4B4778' : '#0E6B74');
+
+        const rect = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
+        rect.setAttribute('x', '-64');
+        rect.setAttribute('y', '-12');
+        rect.setAttribute('width', '128');
+        rect.setAttribute('height', '24');
+        rect.setAttribute('rx', '12');
+        rect.setAttribute('fill', badgeBg);
+        rect.setAttribute('stroke', '#FFFFFF');
+        rect.setAttribute('stroke-width', '2');
+
+        const text = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+        text.setAttribute('x', '0');
+        text.setAttribute('y', '4');
+        text.setAttribute('text-anchor', 'middle');
+        text.setAttribute('fill', '#FFFFFF');
+        text.setAttribute('font-size', '11');
+        text.setAttribute('font-weight', '700');
+        text.textContent = route.mapBadge;
+
+        g.appendChild(rect);
+        g.appendChild(text);
+        routesLayer.appendChild(g);
+      }
+    }
+
+    // =========================================================================
+    // 5. 更新無字卡 SVG Icon 動線指引區
+    // =========================================================================
+    function updateGuideArea() {
+      const emptyEl = document.getElementById('guideEmpty');
+      const contentEl = document.getElementById('guideContent');
+
+      if (!selectedMallId) {
+        emptyEl.classList.remove('hidden');
+        contentEl.classList.add('hidden');
+        return;
+      }
+
+      const mall = MALLS.find(m => m.id === selectedMallId);
+      if (!mall) return;
+      const route = getActiveRoute(mall);
+      const originLabel = ORIGINS[originMode].label;
+
+      emptyEl.classList.add('hidden');
+      contentEl.classList.remove('hidden');
+
+      // 單行標題 + 步行時間 + 動線屬性
+      document.getElementById('guideDestTitle').textContent = mall.label;
+      document.getElementById('guideWalkTime').textContent = route.walkTime;
+      const typePill = document.getElementById('guideTypePill');
+      typePill.textContent = route.typeLabel;
+      typePill.className = `meta-pill type-${route.type}`;
+
+      // 雙動線輕量切換小按鈕
+      const routeMap = originMode === 'hotel' ? mall.hotelRoutes : mall.stationRoutes;
+      const dualBtn = document.getElementById('dualToggleBtn');
+      if (Object.keys(routeMap).length > 1) {
+        dualBtn.classList.remove('hidden');
+        dualBtn.textContent = route.type === 'underground' ? '改看地上路線' : '改看地下通道';
+      } else {
+        dualBtn.classList.add('hidden');
+      }
+
+      // 動線列 1：建議出口
+      document.getElementById('exitKicker').textContent =
+        originMode === 'hotel' ? `從 ${originLabel} 出發` : '建議出口';
+      document.getElementById('exitMainText').textContent = route.exitMain;
+      document.getElementById('exitSubText').textContent = route.exitSub;
+
+      // 動線列 2：進場入口
+      const iconWrap = document.getElementById('arrivalIconWrap');
+      iconWrap.className = `flow-icon-wrap is-${route.arrivalStatus}`;
+      iconWrap.innerHTML = ARRIVAL_ICONS[route.arrivalStatus] || ARRIVAL_ICONS.direct;
+
+      const statusTag = document.getElementById('arrivalStatusTag');
+      statusTag.className = `status-tag ${route.arrivalStatus}`;
+      statusTag.textContent = route.arrivalStatusText;
+
+      document.getElementById('arrivalMainText').textContent = `${mall.label} ${route.arrivalSuffix}`;
+      document.getElementById('arrivalSubText').textContent = route.arrivalSub;
+
+      // 詳細步驟（預設收合）
+      const stepItems = route.steps(mall.label, originLabel);
+      document.getElementById('detailSteps').innerHTML = stepItems.map((s, i) => `
+        <li><span class="step-num">${i + 1}</span><span>${s}</span></li>
+      `).join('');
+      updateStepsAccordion(stepItems.length);
+    }
+
+    function updateStepsAccordion(count) {
+      const btn = document.getElementById('stepsToggleBtn');
+      const label = document.getElementById('stepsToggleLabel');
+      const chevron = document.getElementById('stepsChevron');
+      const list = document.getElementById('detailSteps');
+
+      btn.setAttribute('aria-expanded', String(stepsExpanded));
+      list.classList.toggle('hidden', !stepsExpanded);
+      label.textContent = stepsExpanded
+        ? `收合詳細步行步驟 (${count} 步)`
+        : `查看詳細步行步驟 (${count} 步)`;
+      chevron.textContent = stepsExpanded ? '▴' : '▾';
+    }
+
+    function toggleSteps() {
+      if (!selectedMallId) return;
+      stepsExpanded = !stepsExpanded;
+      const mall = MALLS.find(m => m.id === selectedMallId);
+      const route = getActiveRoute(mall);
+      const count = route.steps(mall.label, ORIGINS[originMode].label).length;
+      updateStepsAccordion(count);
+    }
+
+    // =========================================================================
+    // 6. 互動控制與手機版底部懸浮提示
+    // =========================================================================
+    function showMobileToast(mallLabel) {
+      if (window.innerWidth >= 960) return;
+      clearTimeout(toastTimer);
+      mobileToast.textContent = `已選取：${mallLabel}・查看出口指引 ↑`;
+      mobileToast.classList.add('show');
+      toastTimer = setTimeout(() => {
+        mobileToast.classList.remove('show');
+      }, 3500);
+    }
+
+    function scrollToGuide() {
+      mobileToast.classList.remove('show');
+      clearTimeout(toastTimer);
+      const target = document.getElementById('guideSection');
+      if (target) {
+        const y = target.getBoundingClientRect().top + window.scrollY - 68;
+        window.scrollTo({ top: Math.max(0, y), behavior: 'smooth' });
+      }
+    }
+
+    function selectMall(id, fromMap = false) {
+      selectedMallId = id;
+      manualRouteMode = null;
+      stepsExpanded = false;
+      renderDestGrid();
+      updateMapVisuals();
+      updateGuideArea();
+
+      if (fromMap) {
+        const mall = MALLS.find(m => m.id === id);
+        if (mall) showMobileToast(mall.label);
+      }
+    }
+
+    function setOrigin(mode) {
+      originMode = mode;
+      manualRouteMode = null;
+      document.getElementById('originStationBtn').classList.toggle('active', mode === 'station');
+      document.getElementById('originHotelBtn').classList.toggle('active', mode === 'hotel');
+      updateMapVisuals();
+      updateGuideArea();
+    }
+
+    function toggleUndergroundPriority() {
+      undergroundPriority = !undergroundPriority;
+      manualRouteMode = null;
+      document.getElementById('undergroundSwitch').setAttribute('aria-checked', String(undergroundPriority));
+      updateMapVisuals();
+      updateGuideArea();
+    }
+
+    function toggleDualRouteMode() {
+      if (!selectedMallId) return;
+      const mall = MALLS.find(m => m.id === selectedMallId);
+      const current = getActiveRoute(mall);
+      manualRouteMode = current.type === 'underground' ? 'surface' : 'underground';
+      updateMapVisuals();
+      updateGuideArea();
+    }
+
+    function resetView() {
+      selectedMallId = null;
+      manualRouteMode = null;
+      stepsExpanded = false;
+      mobileToast.classList.remove('show');
+      clearTimeout(toastTimer);
+      resetZoom();
+      renderDestGrid();
+      updateMapVisuals();
+      updateGuideArea();
+    }
+
+    // =========================================================================
+    // 7. 智慧觸控縮放與防卡捲動（1x 不攔截垂直滑動，放大後可單指拖曳）
+    // =========================================================================
+    function applyMapTransform() {
+      const rect = mapViewport.getBoundingClientRect();
+      const maxOffsetX = 0;
+      const minOffsetX = rect.width * (1 - mapScale);
+      const maxOffsetY = 0;
+      const minOffsetY = rect.height * (1 - mapScale);
+
+      if (mapScale <= 1) {
+        mapX = 0;
+        mapY = 0;
+        mapViewport.classList.remove('is-zoomed');
+      } else {
+        mapX = Math.min(maxOffsetX, Math.max(minOffsetX, mapX));
+        mapY = Math.min(maxOffsetY, Math.max(minOffsetY, mapY));
+        mapViewport.classList.add('is-zoomed');
+      }
+      mapCanvasWrap.style.transform = `translate3d(${mapX}px, ${mapY}px, 0) scale(${mapScale})`;
+    }
+
+    function zoomMap(delta) {
+      const prevScale = mapScale;
+      mapScale = Math.min(2.6, Math.max(1, +(mapScale + delta).toFixed(2)));
+      if (mapScale !== prevScale) {
+        const rect = mapViewport.getBoundingClientRect();
+        const cx = rect.width / 2;
+        const cy = rect.height / 2;
+        mapX = cx - ((cx - mapX) / prevScale) * mapScale;
+        mapY = cy - ((cy - mapY) / prevScale) * mapScale;
+        applyMapTransform();
+      }
+    }
+
+    function resetZoom() {
+      mapScale = 1;
+      mapX = 0;
+      mapY = 0;
+      applyMapTransform();
+    }
+
+    // 桌機滑鼠拖曳
+    mapViewport.addEventListener('mousedown', (e) => {
+      if (mapScale <= 1) return;
+      isDragging = true;
+      startX = e.clientX - mapX;
+      startY = e.clientY - mapY;
+      mapCanvasWrap.classList.add('dragging');
+    });
+
+    window.addEventListener('mousemove', (e) => {
+      if (!isDragging) return;
+      mapX = e.clientX - startX;
+      mapY = e.clientY - startY;
+      applyMapTransform();
+    });
+
+    window.addEventListener('mouseup', () => {
+      if (!isDragging) return;
+      isDragging = false;
+      mapCanvasWrap.classList.remove('dragging');
+    });
+
+    // 手機雙指捏合縮放 + 放大後單指拖曳
+    mapViewport.addEventListener('touchstart', (e) => {
+      if (e.touches.length === 2) {
+        const dx = e.touches[0].clientX - e.touches[1].clientX;
+        const dy = e.touches[0].clientY - e.touches[1].clientY;
+        pinchStartDist = Math.hypot(dx, dy);
+        pinchStartScale = mapScale;
+        mapCanvasWrap.classList.add('dragging');
+      } else if (e.touches.length === 1 && mapScale > 1) {
+        isDragging = true;
+        startX = e.touches[0].clientX - mapX;
+        startY = e.touches[0].clientY - mapY;
+        mapCanvasWrap.classList.add('dragging');
+      }
+    }, { passive: true });
+
+    mapViewport.addEventListener('touchmove', (e) => {
+      if (e.touches.length === 2 && pinchStartDist > 0) {
+        e.preventDefault();
+        const dx = e.touches[0].clientX - e.touches[1].clientX;
+        const dy = e.touches[0].clientY - e.touches[1].clientY;
+        const dist = Math.hypot(dx, dy);
+        mapScale = Math.min(2.6, Math.max(1, +(pinchStartScale * (dist / pinchStartDist)).toFixed(2)));
+        applyMapTransform();
+      } else if (e.touches.length === 1 && isDragging && mapScale > 1) {
+        e.preventDefault();
+        mapX = e.touches[0].clientX - startX;
+        mapY = e.touches[0].clientY - startY;
+        applyMapTransform();
+      }
+    }, { passive: false });
+
+    mapViewport.addEventListener('touchend', () => {
+      isDragging = false;
+      pinchStartDist = 0;
+      mapCanvasWrap.classList.remove('dragging');
+    });
+
+    window.addEventListener('resize', () => {
+      if (mapScale > 1) applyMapTransform();
+    });
+
+    // 初始渲染
+    initSingleSourceLabels();
+    renderDestGrid();
+  </script>
+</body>
+</html>
